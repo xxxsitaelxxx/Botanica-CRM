@@ -14,6 +14,7 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -150,6 +151,10 @@
       <button type="button" data-view="catalog" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition">
         <i data-lucide="sprout" class="w-4 h-4 shrink-0"></i>
         <span>Catálogo &amp; Custos</span>
+      </button>
+      <button type="button" data-view="leads" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition">
+        <i data-lucide="qr-code" class="w-4 h-4 shrink-0"></i>
+        <span class="whitespace-nowrap">QR Code &amp; Leads</span>
       </button>
     </nav>
 
@@ -301,6 +306,7 @@
               <option value="WhatsApp">WhatsApp</option>
               <option value="Linktree">Linktree</option>
               <option value="Indicação">Indicação</option>
+              <option value="QR Code (Google Forms)">QR Code (Google Forms)</option>
             </select>
             <button id="btnExportClientsCsv" type="button" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium px-3 py-2 rounded-xl border border-cream-300 hover:bg-cream-100 text-forest-800 transition">
               <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> CSV
@@ -410,6 +416,125 @@
         </div>
         <div id="catalogGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4"></div>
       </section>
+
+      <!-- LEADS & QR CODE (GOOGLE FORMS) -->
+      <section id="view-leads" class="view-section hidden space-y-5">
+        <div class="grid grid-cols-1 xl:grid-cols-2 gap-5">
+          <!-- Gerador de QR Code -->
+          <div class="bg-white rounded-2xl border border-cream-200 p-5 shadow-sm space-y-4">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <h3 class="text-base font-bold text-forest-900 flex items-center gap-2">
+                  <i data-lucide="qr-code" class="w-4 h-4 text-forest-700"></i> Gerador de QR Code (Google Forms)
+                </h3>
+                <p class="text-xs text-forest-700/75 mt-0.5">Cole o link do seu formulário para gerar o QR Code pronto para balcão, embalagens ou feiras.</p>
+              </div>
+            </div>
+
+            <div class="space-y-3 text-sm">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label for="qrBrandSelect" class="block text-xs font-semibold text-forest-800 mb-1">Identificação da marca</label>
+                  <select id="qrBrandSelect" class="w-full rounded-xl border border-cream-300 px-3 py-2 bg-white text-sm">
+                    <option value="jardim">Jardim no Vidro (@jardim_no_vidro)</option>
+                    <option value="secret">Secret Garden 370 (@secretgarden370)</option>
+                    <option value="both">Ambas as marcas</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="qrTitleInput" class="block text-xs font-semibold text-forest-800 mb-1">Chamada do cartão</label>
+                  <input id="qrTitleInput" type="text" class="w-full rounded-xl border border-cream-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-forest-600" placeholder="Escaneie e peça seu orçamento" />
+                </div>
+              </div>
+              <div>
+                <label for="qrFormUrl" class="block text-xs font-semibold text-forest-800 mb-1">Link do Google Forms</label>
+                <input id="qrFormUrl" type="url" class="w-full rounded-xl border border-cream-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-forest-600" placeholder="https://forms.gle/..." />
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button id="btnGenerateQr" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-forest-800 hover:bg-forest-700 text-cream-50 text-xs sm:text-sm font-semibold transition">
+                  <i data-lucide="sparkles" class="w-4 h-4"></i> Gerar / Salvar QR Code
+                </button>
+                <button id="btnCopyFormUrl" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-cream-300 hover:bg-cream-100 text-forest-900 text-xs sm:text-sm font-medium transition">
+                  <i data-lucide="copy" class="w-4 h-4"></i> Copiar link
+                </button>
+              </div>
+            </div>
+
+            <div class="bg-cream-50 border border-cream-200 rounded-2xl p-5 flex flex-col items-center text-center gap-3">
+              <div id="qrBrandLabel" class="text-xs font-bold uppercase tracking-wider text-forest-700">Jardim no Vidro • @jardim_no_vidro</div>
+              <div id="qrBox" class="p-3 bg-white rounded-2xl border border-cream-300 shadow-sm min-h-[208px] min-w-[208px] flex items-center justify-center">
+                <span class="text-xs text-forest-700/60 max-w-[160px]">Cole o link do seu Google Forms acima e clique em <strong>Gerar</strong></span>
+              </div>
+              <p id="qrCaption" class="text-sm font-semibold text-forest-900">Escaneie e peça seu orçamento</p>
+              <div class="flex flex-wrap justify-center gap-2">
+                <button id="btnDownloadQr" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-cork-500 hover:bg-cork-600 text-white text-xs font-semibold transition">
+                  <i data-lucide="download" class="w-3.5 h-3.5"></i> Baixar imagem (PNG)
+                </button>
+                <button id="btnOpenFormUrl" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-cream-300 bg-white hover:bg-cream-100 text-forest-900 text-xs font-medium transition">
+                  <i data-lucide="external-link" class="w-3.5 h-3.5"></i> Testar formulário
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sincronizar Google Sheets -->
+          <div class="bg-white rounded-2xl border border-cream-200 p-5 shadow-sm space-y-4 flex flex-col">
+            <div>
+              <h3 class="text-base font-bold text-forest-900 flex items-center gap-2">
+                <i data-lucide="refresh-cw" class="w-4 h-4 text-sage-600"></i> Sincronizar Respostas da Planilha
+              </h3>
+              <p class="text-xs text-forest-700/75 mt-0.5">Conecte a planilha vinculada ao seu Google Forms para importar leads direto para o Funil e Clientes, sem duplicar.</p>
+            </div>
+
+            <div class="space-y-3 text-sm">
+              <div>
+                <label for="sheetCsvUrl" class="block text-xs font-semibold text-forest-800 mb-1">Link CSV publicado da Planilha Google</label>
+                <input id="sheetCsvUrl" type="url" class="w-full rounded-xl border border-cream-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-forest-600" placeholder="https://docs.google.com/spreadsheets/d/.../pub?output=csv" />
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button id="btnSyncSheet" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-forest-800 hover:bg-forest-700 text-cream-50 text-xs sm:text-sm font-semibold transition">
+                  <i data-lucide="refresh-cw" class="w-4 h-4"></i> Sincronizar Leads Agora
+                </button>
+                <label class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-cream-300 hover:bg-cream-100 text-forest-900 text-xs sm:text-sm font-medium transition cursor-pointer">
+                  <i data-lucide="file-up" class="w-4 h-4"></i> Importar CSV
+                  <input id="inputLeadsCsv" type="file" accept=".csv,text/csv" class="hidden" />
+                </label>
+              </div>
+              <div class="flex items-center justify-between text-xs bg-forest-50 border border-forest-100 rounded-xl px-3 py-2 text-forest-800">
+                <span>Última sincronização: <strong id="lastSyncText">Nunca</strong></span>
+                <span id="syncedCountText" class="font-semibold">0 lead(s) importado(s)</span>
+              </div>
+              <div class="text-[11px] text-forest-700/80 space-y-1">
+                <label class="inline-flex items-center gap-2 cursor-pointer">
+                  <input id="chkAutoTask" type="checkbox" checked class="accent-forest-800" />
+                  <span>Criar automaticamente um follow-up para hoje a cada novo lead importado</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="border-t border-cream-200 pt-4 space-y-2.5 flex-1">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-forest-900">Como montar seu Google Forms em 3 minutos</h4>
+              <ol class="text-xs text-forest-700/90 space-y-2 list-decimal list-inside leading-relaxed">
+                <li>Crie um formulário em <strong>forms.google.com</strong> com estes campos recomendados:
+                  <div class="flex flex-wrap gap-1.5 mt-1.5 pl-4">
+                    <button type="button" data-copy-field="Nome completo" class="px-2 py-0.5 rounded-md bg-cream-100 border border-cream-300 hover:bg-cream-200 text-[11px] font-medium">Nome completo</button>
+                    <button type="button" data-copy-field="WhatsApp" class="px-2 py-0.5 rounded-md bg-cream-100 border border-cream-300 hover:bg-cream-200 text-[11px] font-medium">WhatsApp</button>
+                    <button type="button" data-copy-field="Instagram" class="px-2 py-0.5 rounded-md bg-cream-100 border border-cream-300 hover:bg-cream-200 text-[11px] font-medium">Instagram</button>
+                    <button type="button" data-copy-field="Cidade / Bairro" class="px-2 py-0.5 rounded-md bg-cream-100 border border-cream-300 hover:bg-cream-200 text-[11px] font-medium">Cidade / Bairro</button>
+                    <button type="button" data-copy-field="Marca" class="px-2 py-0.5 rounded-md bg-cream-100 border border-cream-300 hover:bg-cream-200 text-[11px] font-medium">Marca</button>
+                    <button type="button" data-copy-field="Interesse" class="px-2 py-0.5 rounded-md bg-cream-100 border border-cream-300 hover:bg-cream-200 text-[11px] font-medium">Interesse</button>
+                    <button type="button" data-copy-field="Observações" class="px-2 py-0.5 rounded-md bg-cream-100 border border-cream-300 hover:bg-cream-200 text-[11px] font-medium">Observações</button>
+                  </div>
+                </li>
+                <li>Na aba <strong>Respostas</strong> do Google Forms, clique em <strong>Vincular às Planilhas Google</strong>.</li>
+                <li>Na planilha criada, acesse <strong>Arquivo → Compartilhar → Publicar na web</strong>, escolha <strong>Valores separados por vírgula (.csv)</strong> e clique em <strong>Publicar</strong>.</li>
+                <li>Cole o link CSV acima e clique em <strong>Sincronizar Leads Agora</strong>.</li>
+                <li>Copie o link curto do formulário, cole no card ao lado e baixe seu <strong>QR Code</strong>.</li>
+              </ol>
+            </div>
+          </div>
+        </div>
+      </section>
     </div>
   </main>
 
@@ -447,7 +572,8 @@
         'Instagram @secretgarden370',
         'WhatsApp',
         'Linktree',
-        'Indicação'
+        'Indicação',
+        'QR Code (Google Forms)'
       ];
       const TAG_OPTIONS = ['VIP', 'Colecionador', 'Presente', 'Recorrente', 'Corporativo'];
       const BRAND_LABELS = {
@@ -600,7 +726,18 @@
           const raw = localStorage.getItem(STORAGE_KEY);
           if (raw) {
             const parsed = JSON.parse(raw);
-            if (parsed && Array.isArray(parsed.clients)) return parsed;
+            if (parsed && Array.isArray(parsed.clients)) {
+              parsed.leadConfig = Object.assign({
+                formUrl: '',
+                sheetCsvUrl: '',
+                qrBrand: 'jardim',
+                qrTitle: 'Escaneie e peça seu orçamento',
+                lastSync: '',
+                syncedKeys: [],
+                autoTask: true
+              }, parsed.leadConfig || {});
+              return parsed;
+            }
           }
         } catch (err) {
           console.warn('Sem acesso ao localStorage:', err);
@@ -776,7 +913,8 @@
           clients: ['Clientes', 'Cadastro completo, histórico de conversas e etiquetas'],
           orders: ['Pedidos & Encomendas', 'Controle de prazos, produção e pagamentos'],
           tasks: ['Follow-ups & Tarefas', 'Lembretes de orçamento, produção e pós-venda'],
-          catalog: ['Catálogo & Custos', 'Terrários, colecionáveis e cálculo de margem']
+          catalog: ['Catálogo & Custos', 'Terrários, colecionáveis e cálculo de margem'],
+          leads: ['QR Code & Leads', 'Capture contatos via Google Forms e sincronize direto no funil']
         };
         document.getElementById('viewTitle').textContent = meta[currentView][0];
         document.getElementById('viewSubtitle').textContent = meta[currentView][1];
@@ -814,6 +952,7 @@
         if (currentView === 'orders') renderOrders();
         if (currentView === 'tasks') renderTasks();
         if (currentView === 'catalog') renderCatalog();
+        if (currentView === 'leads') renderLeadsView();
         if (window.lucide) lucide.createIcons();
       }
 
@@ -2089,6 +2228,316 @@
 
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') closeModal();
+      });
+
+      // ---- LEADS / QR CODE / GOOGLE FORMS SYNC ----
+      function ensureLeadConfig() {
+        db.leadConfig = Object.assign({
+          formUrl: '',
+          sheetCsvUrl: '',
+          qrBrand: 'jardim',
+          qrTitle: 'Escaneie e peça seu orçamento',
+          lastSync: '',
+          syncedKeys: [],
+          autoTask: true
+        }, db.leadConfig || {});
+        return db.leadConfig;
+      }
+
+      function renderQrPreview() {
+        const cfg = ensureLeadConfig();
+        const brandLabel = document.getElementById('qrBrandLabel');
+        const caption = document.getElementById('qrCaption');
+        const box = document.getElementById('qrBox');
+        if (!box) return;
+
+        const labelMap = {
+          jardim: 'Jardim no Vidro • @jardim_no_vidro',
+          secret: 'Secret Garden 370 • @secretgarden370',
+          both: 'Jardim no Vidro & Secret Garden 370'
+        };
+        brandLabel.textContent = labelMap[cfg.qrBrand] || labelMap.jardim;
+        caption.textContent = cfg.qrTitle || 'Escaneie e peça seu orçamento';
+
+        box.innerHTML = '';
+        if (!cfg.formUrl) {
+          box.innerHTML = '<span class="text-xs text-forest-700/60 max-w-[160px]">Cole o link do seu Google Forms acima e clique em <strong>Gerar</strong></span>';
+          return;
+        }
+        if (window.QRCode) {
+          new QRCode(box, {
+            text: cfg.formUrl,
+            width: 184,
+            height: 184,
+            colorDark: '#1F3D2E',
+            colorLight: '#FFFFFF',
+            correctLevel: QRCode.CorrectLevel.H
+          });
+        } else {
+          box.innerHTML = '<span class="text-xs text-rose-700">Não foi possível carregar o gerador de QR Code offline.</span>';
+        }
+      }
+
+      function renderLeadsView() {
+        const cfg = ensureLeadConfig();
+        document.getElementById('qrBrandSelect').value = cfg.qrBrand;
+        document.getElementById('qrTitleInput').value = cfg.qrTitle;
+        document.getElementById('qrFormUrl').value = cfg.formUrl;
+        document.getElementById('sheetCsvUrl').value = cfg.sheetCsvUrl;
+        document.getElementById('chkAutoTask').checked = cfg.autoTask !== false;
+        document.getElementById('lastSyncText').textContent = cfg.lastSync || 'Nunca';
+        document.getElementById('syncedCountText').textContent = `${(cfg.syncedKeys || []).length} lead(s) importado(s)`;
+        renderQrPreview();
+      }
+
+      function parseCsv(text) {
+        const rows = [];
+        let row = [];
+        let field = '';
+        let inQuotes = false;
+        const clean = text.replace(/^﻿/, '');
+        for (let i = 0; i < clean.length; i++) {
+          const ch = clean[i];
+          const next = clean[i + 1];
+          if (inQuotes) {
+            if (ch === '"' && next === '"') {
+              field += '"';
+              i++;
+            } else if (ch === '"') {
+              inQuotes = false;
+            } else {
+              field += ch;
+            }
+          } else {
+            if (ch === '"') {
+              inQuotes = true;
+            } else if (ch === ',' || (ch === ';' && !clean.slice(0, clean.indexOf('\n')).includes(','))) {
+              row.push(field.trim());
+              field = '';
+            } else if (ch === '\n') {
+              row.push(field.trim());
+              if (row.some((cell) => cell !== '')) rows.push(row);
+              row = [];
+              field = '';
+            } else if (ch !== '\r') {
+              field += ch;
+            }
+          }
+        }
+        row.push(field.trim());
+        if (row.some((cell) => cell !== '')) rows.push(row);
+        return rows;
+      }
+
+      function normHeader(h) {
+        return String(h || '')
+          .toLowerCase()
+          .normalize('NFD')
+          .replace(/[̀-ͯ]/g, '')
+          .trim();
+      }
+
+      function importLeadsFromCsvText(csvText) {
+        const cfg = ensureLeadConfig();
+        const rows = parseCsv(csvText);
+        if (rows.length < 2) {
+          toast('A planilha não possui respostas ainda.', 'info');
+          return 0;
+        }
+        const headers = rows[0].map(normHeader);
+        const findIdx = (patterns) => headers.findIndex((h) => patterns.some((p) => h.includes(p)));
+
+        const iTime = findIdx(['carimbo', 'timestamp', 'data']);
+        const iName = findIdx(['nome']);
+        const iPhone = findIdx(['whatsapp', 'telefone', 'celular', 'fone']);
+        const iInsta = findIdx(['instagram', 'insta', '@']);
+        const iCity = findIdx(['cidade', 'bairro', 'endereco', 'local']);
+        const iBrand = findIdx(['marca', 'perfil', 'pagina', 'loja']);
+        const iInterest = findIdx(['interesse', 'produto', 'tema', 'terrario', 'servico', 'motivo']);
+        const iNotes = findIdx(['observa', 'mensagem', 'detalhe', 'comentario']);
+        const iEmail = findIdx(['e-mail', 'email']);
+
+        let imported = 0;
+        cfg.syncedKeys = cfg.syncedKeys || [];
+
+        for (let r = 1; r < rows.length; r++) {
+          const cols = rows[r];
+          const rawName = (iName >= 0 ? cols[iName] : cols[1] || cols[0] || '').trim();
+          if (!rawName) continue;
+          const rawTime = iTime >= 0 ? cols[iTime] : '';
+          const rawPhone = iPhone >= 0 ? cols[iPhone] : '';
+          const key = `${rawTime}|${rawName.toLowerCase()}|${rawPhone.replace(/\D/g, '')}`;
+          if (cfg.syncedKeys.includes(key)) continue;
+
+          const rawInsta = iInsta >= 0 ? cols[iInsta] : '';
+          const rawCity = iCity >= 0 ? cols[iCity] : '';
+          const rawBrandText = normHeader(iBrand >= 0 ? cols[iBrand] : '');
+          const brand = rawBrandText.includes('secret') || rawBrandText.includes('370')
+            ? 'secret'
+            : (cfg.qrBrand === 'secret' ? 'secret' : 'jardim');
+          const rawInterest = iInterest >= 0 ? cols[iInterest] : '';
+          const rawNotes = iNotes >= 0 ? cols[iNotes] : '';
+          const rawEmail = iEmail >= 0 ? cols[iEmail] : '';
+
+          const cliId = createId('cli');
+          db.clients.unshift({
+            id: cliId,
+            name: rawName,
+            phone: rawPhone,
+            instagram: rawInsta,
+            email: rawEmail,
+            city: rawCity,
+            brand,
+            origin: 'QR Code (Google Forms)',
+            tags: ['Lead QR'],
+            notes: [rawInterest ? `Interesse: ${rawInterest}` : '', rawNotes].filter(Boolean).join(' | '),
+            interactions: [
+              { id: createId('int'), date: todayIso(), type: 'Formulário QR', text: `Cadastrou-se via QR Code (${BRAND_HANDLES[brand]}). ${rawInterest || ''}`.trim() }
+            ]
+          });
+
+          db.deals.unshift({
+            id: createId('deal'),
+            title: rawInterest || `Lead QR — ${rawName}`,
+            clientId: cliId,
+            brand,
+            stage: 'Novo Lead',
+            value: 0,
+            origin: 'QR Code (Google Forms)',
+            nextDate: todayIso(),
+            notes: rawNotes || ''
+          });
+
+          if (cfg.autoTask !== false) {
+            db.tasks.unshift({
+              id: createId('tsk'),
+              title: `Entrar em contato com ${rawName} (lead via QR Code)`,
+              clientId: cliId,
+              brand,
+              dueDate: todayIso(),
+              done: false,
+              kind: 'Follow-up'
+            });
+          }
+
+          cfg.syncedKeys.push(key);
+          imported++;
+        }
+
+        cfg.lastSync = new Date().toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+        saveState();
+        renderAll();
+        return imported;
+      }
+
+      document.getElementById('btnGenerateQr').addEventListener('click', () => {
+        const cfg = ensureLeadConfig();
+        cfg.qrBrand = document.getElementById('qrBrandSelect').value;
+        cfg.qrTitle = document.getElementById('qrTitleInput').value.trim() || 'Escaneie e peça seu orçamento';
+        cfg.formUrl = document.getElementById('qrFormUrl').value.trim();
+        saveState();
+        renderQrPreview();
+        if (cfg.formUrl) toast('QR Code gerado e salvo!');
+        else toast('Cole o link do Google Forms para gerar o QR.', 'info');
+      });
+
+      document.getElementById('btnCopyFormUrl').addEventListener('click', () => {
+        const url = document.getElementById('qrFormUrl').value.trim();
+        if (!url) { toast('Cole primeiro o link do Google Forms.', 'info'); return; }
+        copyText(url, 'Link do formulário copiado!');
+      });
+
+      document.getElementById('btnOpenFormUrl').addEventListener('click', () => {
+        const url = document.getElementById('qrFormUrl').value.trim();
+        if (!url) { toast('Cole primeiro o link do Google Forms.', 'info'); return; }
+        window.open(url, '_blank', 'noopener,noreferrer');
+      });
+
+      document.getElementById('btnDownloadQr').addEventListener('click', () => {
+        const box = document.getElementById('qrBox');
+        const canvas = box.querySelector('canvas');
+        const img = box.querySelector('img');
+        if (!canvas && !img) {
+          toast('Gere o QR Code antes de baixar.', 'info');
+          return;
+        }
+        const cfg = ensureLeadConfig();
+        const out = document.createElement('canvas');
+        out.width = 640;
+        out.height = 760;
+        const ctx = out.getContext('2d');
+        ctx.fillStyle = '#F7F4EE';
+        ctx.fillRect(0, 0, out.width, out.height);
+        ctx.fillStyle = '#1F3D2E';
+        ctx.font = 'bold 28px Inter, Arial, sans-serif';
+        ctx.textAlign = 'center';
+        const brandTitle = cfg.qrBrand === 'secret' ? 'Secret Garden 370' : cfg.qrBrand === 'both' ? 'Jardim no Vidro & Secret Garden 370' : 'Jardim no Vidro';
+        const brandHandle = cfg.qrBrand === 'secret' ? '@secretgarden370' : cfg.qrBrand === 'both' ? '@jardim_no_vidro • @secretgarden370' : '@jardim_no_vidro';
+        ctx.fillText(brandTitle, 320, 74);
+        ctx.fillStyle = '#52796F';
+        ctx.font = '600 18px Inter, Arial, sans-serif';
+        ctx.fillText(brandHandle, 320, 108);
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(100, 145, 440, 440);
+        const src = canvas || img;
+        ctx.drawImage(src, 130, 175, 380, 380);
+
+        ctx.fillStyle = '#162C21';
+        ctx.font = 'bold 24px Inter, Arial, sans-serif';
+        ctx.fillText((cfg.qrTitle || 'Escaneie e peça seu orçamento').slice(0, 36), 320, 645);
+        ctx.fillStyle = '#C08552';
+        ctx.font = '500 16px Inter, Arial, sans-serif';
+        ctx.fillText('Aponte a câmera do celular', 320, 682);
+
+        const a = document.createElement('a');
+        a.href = out.toDataURL('image/png');
+        a.download = `qrcode_${cfg.qrBrand}_botanica_crm.png`;
+        a.click();
+        toast('Cartão QR Code baixado em PNG!');
+      });
+
+      document.getElementById('chkAutoTask').addEventListener('change', (e) => {
+        ensureLeadConfig().autoTask = e.target.checked;
+        saveState();
+      });
+
+      document.getElementById('btnSyncSheet').addEventListener('click', async () => {
+        const cfg = ensureLeadConfig();
+        const url = document.getElementById('sheetCsvUrl').value.trim();
+        cfg.sheetCsvUrl = url;
+        saveState();
+        if (!url) {
+          toast('Cole o link CSV publicado da Planilha Google.', 'info');
+          return;
+        }
+        try {
+          toast('Buscando novos leads na planilha...', 'info');
+          const res = await fetch(url, { cache: 'no-store' });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const text = await res.text();
+          const count = importLeadsFromCsvText(text);
+          toast(count > 0 ? `${count} novo(s) lead(s) importado(s)!` : 'Nenhum lead novo encontrado.');
+        } catch (err) {
+          toast('Não foi possível acessar o link agora. Verifique se publicou como CSV ou use "Importar CSV".', 'error');
+        }
+      });
+
+      document.getElementById('inputLeadsCsv').addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const count = importLeadsFromCsvText(String(reader.result || ''));
+          toast(count > 0 ? `${count} novo(s) lead(s) importado(s)!` : 'Nenhum lead novo no arquivo.');
+        };
+        reader.readAsText(file, 'utf-8');
+        e.target.value = '';
+      });
+
+      document.body.addEventListener('click', (e) => {
+        const cf = e.target.closest('[data-copy-field]');
+        if (cf) copyText(cf.dataset.copyField, `Copiado: ${cf.dataset.copyField}`);
       });
 
       function registerInlineManifest() {
